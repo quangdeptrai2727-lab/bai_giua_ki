@@ -1,3 +1,4 @@
+#include <iomanip>
 #include <cmath>
 #include <iostream>
 #include <sstream>
@@ -151,7 +152,33 @@ void vietreportdep(string name,float table[100][20],float hs[100],float monhoc[2
     file << setw(8) << diemTrungBinhLop << endl;
     file.close();
 }
-
+//Yêu cầu 2
+float truncate(float &val){    // chỉ hiển thị các số sau 2 dấu phẩy
+   return trunc(val*100)/100;
+}
+void printavg(float table[100][20], int row,int col){ //ghi trung bình học sinh ra file
+    ofstream file("avg_student.txt ");
+    float hs [100];
+    tbhs(table,hs,row,col);
+    for(int i=0; i<row; i++){
+        hs[i]=truncate(hs[i]);
+        string line= "Student "+to_string(i+1)+": ";
+        file <<line<<hs[i]<<endl;
+    }
+    file.close();
+}
+//mở rộng số 1
+float avgclass(float hs[100],int row){
+    for(int i=0; i<row; i++){
+        if(i==0){
+            continue;
+        }
+        else{
+            hs[0]+=hs[i];
+        }
+    }
+    return hs[0]/row;
+}
 //mở rộng số 3
 void sapxepGiam(float table[100][20], float hs[100], int row, int col){
     for(int i = 0; i < row - 1; i++){
@@ -193,9 +220,9 @@ int main(){
     int row, col;
 
     float table[100][20] = {NAN};
-    float a[100][20];  
-    float hs[100];          
-    float monhoc[20];        
+    float a[100][20];
+    float hs[100];
+    float monhoc[20];
 
     string input = "scores.txt";
     readfile(input, table, row, col);
@@ -205,10 +232,11 @@ int main(){
     do{
         cout << "\n===== MENU =====\n";
         cout << "1. In bang diem\n";
-        cout << "2. Chuan hoa diem va ghi file\n";
-        cout << "3. Tinh trung binh va ghi report\n";
-        cout << "4. Sap xep sinh vien giam dan theo TB\n";
+        cout << "2. Tinh diem trung binh tung sinh vien va ghi file\n"; //yêu cầu 2 trong đề là tính điểm trung bình rồi in file
+        cout << "6. Tinh trung binh va ghi report\n";
+        cout << "9. Sap xep sinh vien giam dan theo TB\n";
         cout << "5. Dem so sinh vien >= 8.0\n";
+        cout << "7. Tinh diem trung binh toan lop\n";
         cout << "0. Thoat\n";
         cout << "Chon: ";
         cin >> chon;
@@ -217,6 +245,9 @@ int main(){
 
             case 1:
                 printtable(table, row, col);
+                break;
+            case 2:
+                printavg(table,row,col);
                 break;
 
             case 5:
@@ -231,7 +262,10 @@ int main(){
                 vietreportdep("report.txt", table, hs, monhoc, row, col);
                 cout << "Da ghi bao cao!\n";
                 break;
-
+            case 7:
+                tbhs(table,hs,row,col);
+                cout<<"Diem trung binh ca lop"<<avgclass(hs,row);
+                
             case 9:
                 tbhs(table, hs, row, col);
                 sapxepGiam(table, hs, row, col);

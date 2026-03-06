@@ -1,2 +1,5 @@
 .zed
 main
+.cache
+avg_student.txt
+compile_commands.json
