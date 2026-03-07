@@ -153,15 +153,14 @@ void vietreportdep(string name,float table[100][20],float hs[100],float monhoc[2
     file.close();
 }
 //Yêu cầu 2
-float truncate(float &val){    // chỉ hiển thị các số sau 2 dấu phẩy
-   return trunc(val*100)/100;
+float rounded(float &val){    // chỉ hiển thị các số sau 2 dấu phẩy
+   return round(val*100)/100;
 }
-void printavg(float table[100][20], int row,int col){ //ghi trung bình học sinh ra file
+void printavg(float table[100][20], float hs[100], int row,int col){ //ghi trung bình học sinh ra file
     ofstream file("avg_student.txt ");
-    float hs [100];
     tbhs(table,hs,row,col);
     for(int i=0; i<row; i++){
-        hs[i]=truncate(hs[i]);
+        hs[i]=rounded(hs[i]);
         string line= "Student "+to_string(i+1)+": ";
         file <<line<<hs[i]<<endl;
     }
@@ -215,6 +214,77 @@ int demGioi(float hs[100], int row){
 
     return dem;
 }
+//yêu cầu 3
+void diemtrungbinhmon(float table[100][20], float monhoc[20], int row, int col){
+    tbmh(table,monhoc,row,col);
+    ofstream out("avg_subject.txt");
+        if(!out){
+            cout<<"Error mo file";
+            return;
+        }
+    for(int j=0; j<col; j++){
+       out<<"Subject "<<j+1<<": "<<rounded(monhoc[j])<<endl;
+    }
+    out.close();
+}
+// yêu cầu 4
+void timtop(float table[100][20],float hs[100], int row, int col){
+    ofstream top("top.txt");
+    if(!top){
+        cout<<"Error";
+        return;
+    }
+    tbhs(table,hs,row,col);
+    float max=hs[0];
+    for(int i=1;i<row;i++){
+        if(hs[i]>max){
+            max=hs[i];
+        }
+    }
+
+    top<<"Top student score: "<<max<<endl;
+
+    int stt=1;
+
+    for(int i=0;i<row;i++){
+        if(hs[i]==max){
+            top<<stt<<". Student "<<i+1<<": ";
+            for(int j=0;j<col;j++){
+                top<<table[i][j]<<" ";
+            }
+            top<<endl;
+            stt++;
+        }
+    }
+
+    top.close();
+}
+//mở rộng 2
+void xeploai(float table[100][20], float hs[100], int row, int col){
+    ofstream out("rank.txt");
+    if(!out){
+        cout<<"Error";
+        return;
+    }
+    tbhs(table,hs,row,col);
+    for(int i=0;i<row;i++){
+        
+        out<<"Student "<<i+1<<": "<<hs[i]<<" - ";
+
+        if(hs[i]>=8)
+            out<<"Gioi";
+        else if(hs[i]>=6.5)
+            out<<"Kha";
+        else if(hs[i]>=5)
+            out<<"Trung binh";
+        else
+            out<<"Yeu";
+
+        out<<endl;
+    }
+
+    out.close();
+}
 
 int main(){
     int row, col;
@@ -233,10 +303,16 @@ int main(){
         cout << "\n===== MENU =====\n";
         cout << "1. In bang diem\n";
         cout << "2. Tinh diem trung binh tung sinh vien va ghi file\n"; //yêu cầu 2 trong đề là tính điểm trung bình rồi in file
+        cout << "3. Tinh diem trung binh tung mon va ghi file\n";
+        cout << "4. Tim hoc sinh co diem trung binh cao nhat\n";
+        cout << "5. Chuan hoa diem ve khoang [0,10]\n";
         cout << "6. Tinh trung binh va ghi report\n";
-        cout << "9. Sap xep sinh vien giam dan theo TB\n";
-        cout << "5. Dem so sinh vien >= 8.0\n";
+        cout << "Phan mo rong: \n";
         cout << "7. Tinh diem trung binh toan lop\n";
+        cout << "8. Xep loai sinh vien\n";
+        cout << "9. Sap xep sinh vien giam dan theo TB\n";
+        cout << "10. Dem so sinh vien >= 8.0\n";
+        
         cout << "0. Thoat\n";
         cout << "Chon: ";
         cin >> chon;
@@ -247,9 +323,16 @@ int main(){
                 printtable(table, row, col);
                 break;
             case 2:
-                printavg(table,row,col);
+                printavg(table,hs,row,col);
+                cout <<"Da ghi trung binh mon hoc sinh vien";
                 break;
-
+            case 3:
+                diemtrungbinhmon(table,monhoc,row,col);
+                break;
+            case 4:
+                timtop(table,hs,row,col);
+                cout <<"Da tim ra sinh vien top";
+                break;
             case 5:
                 chuanhoa(table, a, row, col);
                 ghifilesauchuanhoa("sau_chuanhoa.txt", a, row, col);
@@ -265,7 +348,11 @@ int main(){
             case 7:
                 tbhs(table,hs,row,col);
                 cout<<"Diem trung binh ca lop"<<avgclass(hs,row);
-                
+                break;
+            case 8:
+                xeploai(table,hs,row,col);
+                cout <<"Da xep loai sinh vien";
+                break;
             case 9:
                 tbhs(table, hs, row, col);
                 sapxepGiam(table, hs, row, col);

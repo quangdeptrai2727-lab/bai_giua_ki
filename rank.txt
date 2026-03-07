@@ -1,0 +1,4 @@
+Student 1: 8 - Gioi
+Student 2: 9 - Gioi
+Student 3: 3.66667 - Yeu
+Student 4: 7.5 - Kha
